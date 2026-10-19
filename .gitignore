@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.p8
+*.p12
+
+# Next.js / Vercel
+.next/
+out/
+.vercel/
+
+# Expo / React Native
+.expo/
+.expo-shared/
+android/
+ios/
+
+# Build outputs
+dist/
+build/
+coverage/
+.turbo/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# Obsidian local configuration
+**/.obsidian/
+
+# Local Claude configuration
+.claude/settings.local.json
+
+# System files
+.DS_Store
+Thumbs.db
