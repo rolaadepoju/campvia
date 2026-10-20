@@ -185,7 +185,9 @@ The first usable version should include:
 
 ## 8. Important Limitations
 
-Canvas iCal feeds do not provide comprehensive grade, submission, or assignment detail information. Campvia must not advertise those capabilities without separate supported integrations.
+Canvas iCal feeds do not provide comprehensive grade, submission, or assignment detail information. Campvia must not advertise, infer, or fabricate those capabilities.
+
+Campvia permanently integrates with Canvas through student-provided iCalendar feed links only. Campvia will not use the Canvas REST or GraphQL APIs, Canvas OAuth, Canvas account login or passwords, Canvas API tokens, institutional developer keys, browser automation that logs into Canvas, or any alternative Canvas account-level integration. Any change to this policy requires explicit product-owner approval.
 
 University course data availability varies. Students must have a reliable manual-entry fallback.
 

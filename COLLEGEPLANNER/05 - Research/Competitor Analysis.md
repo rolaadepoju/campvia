@@ -287,13 +287,19 @@ This is a hypothesis, not validated willingness to pay.
 
 ### Important Strategic Change
 
+**Status: APPROVED by the product owner (October 19, 2026). This is no longer a pending monetization decision.**
+
+Campvia Free includes one student-provided Canvas iCalendar feed connection, basic Canvas assignment and event importing, and periodic automatic synchronization. Basic Canvas syncing is never gated behind Campvia Pro and continues after Pro expiration.
+
+Advanced AI planning and premium automation belong to Campvia Pro.
+
+The Master Feature Specification, Product Vision, Technical Architecture, Development Roadmap, root `CLAUDE.md`, and `PROJECT_STATE.md` reflect this approved decision. Those documents take precedence over this research note.
+
+#### Historical Research Context
+
 Originally, automatic Canvas synchronization was planned as a primarily paid feature.
 
-Because Coursicle offers LMS syncing for free, Campvia should test providing basic Canvas synchronization for free.
-
-Advanced automation may remain premium.
-
-Update the Feature Specification, Product Vision, and payment entitlements after this decision is approved.
+Because Coursicle offers LMS syncing for free, the research recommended providing basic Canvas synchronization for free while keeping advanced automation premium. The product owner subsequently approved that recommendation as described above.
 
 ## 6. Launch Positioning
 

@@ -7,7 +7,7 @@
 **Implementation Status:** NOT STARTED  
 **Initial University:** Texas Tech University  
 **Last Updated:** October 19, 2026  
-**Next Milestone:** Repository verification and Phase 0 authorization
+**Next Milestone:** Review and commit documentation corrections, resolve Phase 0 prerequisites, then Phase 0 authorization
 
 ---
 
@@ -98,21 +98,66 @@ Package compatibility, exact versions, AI provider selection, and production inf
 - [x] `PROJECT_STATE.md` created
 - [x] Core project documentation prepared
 
-These items reflect previously reported setup and completed user actions. Current file contents and tool functionality still need a final local verification.
+These items reflect previously reported setup and completed user actions. Items verified locally are recorded in the audit below.
+
+### Read-only Environment Audit (October 19, 2026)
+
+Performed by Claude Code. No files were modified, no packages were installed, and nothing was committed, pushed, fetched, or deployed during the audit.
+
+**PASS**
+
+| Check | Verified Result |
+|---|---|
+| Root `CLAUDE.md` | Readable |
+| `.claude/CLAUDE.md` | Readable; compatible with root `CLAUDE.md` |
+| `PROJECT_STATE.md` | Readable |
+| Obsidian vault | All 17 documents listed in `CLAUDE.md` exist on disk, are readable by Claude Code, and are tracked by Git |
+| Graphify skill | `.claude/skills/graphify/SKILL.md` and 8 reference files present; skill version 0.9.87 |
+| Graphify Claude hooks | `.claude/settings.json` defines PreToolUse hooks for `Bash\|Grep` and `Read\|Glob`; `graphify hook-guard search` and `graphify hook-guard read` both exit 0 |
+| Graphify CLI | `graphify 0.9.87` responds; matches skill version |
+| Node.js | v24.19.0 |
+| pnpm | 10.33.0 (corepack 0.35.0 also available) |
+| npm | 11.17.0 |
+| Git | 2.55.0 |
+| Branch | `main` |
+| Remote | `origin` → `https://github.com/rolaadepoju/campvia.git` |
+| Working tree at audit time | Clean; local `main` matched last-known `origin/main` (remote not re-fetched) |
+| `.gitignore` | Excludes `.env*`, key files, build output, `.expo`, `.turbo`, `.obsidian`, and `.claude/settings.local.json` |
+| Secret scan | No secret-like patterns found in tracked files |
+
+**NOT VERIFIED / NOT PRESENT**
+
+| Item | Status | Notes |
+|---|---|---|
+| Docker | Not installed | Required for a local Supabase stack (`supabase start`); alternative is a hosted development Supabase project |
+| Supabase CLI | Not installed globally | Can run through `pnpm dlx`/`npx` or as a dev dependency |
+| GitHub CLI (`gh`) | Not installed | Recommended for CI and pull request review; not strictly required for Phase 0 |
+| EAS / Expo CLI | Not installed globally | Normally run through `npx`; not a blocker |
+| Java / Android SDK | Not installed | Needed only for a local Android emulator; Expo Go on a physical device is an alternative |
+| iOS tooling | Not available | Xcode is unavailable on Windows; iOS builds require EAS cloud builds or Expo Go on a physical iPhone |
+| Python | Not on PATH | Graphify works without it; no current dependency identified |
+| `graphify-out/` knowledge graph | Not generated | Expected; no application code exists yet |
+| Graphify Git hooks | Not installed | No non-sample hooks in `.git/hooks`; Claude Code hooks are present. Optional |
+| Supabase, Clerk, Expo, and Vercel accounts/projects | Not verified | External services cannot be verified locally |
+| Node.js 24 compatibility with Next.js and Expo | Not verified | Verify during Phase 0 planning |
 
 ### Remaining Environment Checks
 
-- [ ] Verify current Node.js version
-- [ ] Verify pnpm availability
-- [ ] Verify Git repository status
-- [ ] Verify GitHub remote configuration
-- [ ] Confirm local branch is correct
-- [ ] Confirm all Obsidian documents exist
-- [ ] Confirm Claude Code can read the Obsidian vault
-- [ ] Verify Graphify project integration
-- [ ] Confirm root and `.claude/` instructions are compatible
-- [ ] Review pending Git changes
-- [ ] Check for accidentally included secrets
+- [x] Verify current Node.js version
+- [x] Verify pnpm availability
+- [x] Verify Git repository status
+- [x] Verify GitHub remote configuration
+- [x] Confirm local branch is correct
+- [x] Confirm all Obsidian documents exist
+- [x] Confirm Claude Code can read the Obsidian vault
+- [x] Verify Graphify project integration
+- [x] Confirm root and `.claude/` instructions are compatible
+- [x] Review pending Git changes (clean at audit time)
+- [x] Check for accidentally included secrets
+- [ ] Decide on local Docker-based Supabase versus a hosted development Supabase project
+- [ ] Confirm development accounts for Supabase, Clerk, and Expo
+- [ ] Decide on Android and iOS device testing approach
+- [ ] Optionally install GitHub CLI
 - [ ] Commit updated documentation with authorization
 - [ ] Push approved documentation commit to private GitHub
 - [ ] Receive explicit authorization for Phase 0
@@ -177,15 +222,26 @@ The following documents have been revised to reflect the updated Free vs. Pro de
 - [x] Root `CLAUDE.md`
 - [x] Root `PROJECT_STATE.md` (current update)
 
+### Documentation Corrections (October 19, 2026)
+
+Documentation-only maintenance authorized by the product owner. Changes are uncommitted pending review.
+
+- `05 - Research/Competitor Analysis.md`: The "Important Strategic Change" section now records that the product owner APPROVED one free Canvas iCalendar feed with basic importing and periodic automatic syncing. Historical research context is preserved.
+- `01 - Product/Product Vision.md`: Removed ambiguous "separate supported integrations" wording and stated the permanent iCalendar-link-only Canvas policy.
+- `02 - Design/User Experience & Screen Flows.md`: Removed the Pro trial option from the Canvas onboarding screen and the "start an eligible trial" connection step; replaced "synchronization occurs according to subscription access" with free periodic syncing; added that losing Pro does not stop basic Canvas syncing.
+- `06 - Launch/Final Launch Checklist.md`: Replaced "Free syncing works according to finalized entitlements" with an explicit free Canvas syncing acceptance check.
+- `05 - Research/Canvas Integration Research.md`: Clarified the open premium-value research question so it does not imply basic syncing could become premium.
+
 ### Remaining Documentation Verification
 
-- [ ] Verify all documents are present on disk
-- [ ] Search older notes for conflicting Canvas paywall requirements
-- [ ] Review Claude Operating Rules for consistency
-- [ ] Review User Experience & Screen Flows for consistency
-- [ ] Review research and launch notes for outdated assumptions
+- [x] Verify all documents are present on disk
+- [x] Search older notes for conflicting Canvas paywall requirements (keyword scan; corrections listed above)
+- [x] Review Claude Operating Rules for consistency (keyword scan; no conflicts found)
+- [x] Review User Experience & Screen Flows for consistency (Canvas and Pro sections corrected)
+- [x] Review research and launch notes for outdated assumptions (Canvas and monetization keyword scan)
 - [ ] Confirm Obsidian internal links resolve
-- [ ] Confirm Claude can access and read the actual documents
+- [x] Confirm Claude can access and read the actual documents
+- [ ] Full line-by-line review of every note (only keyword-targeted review performed)
 - [ ] Commit documentation after review
 
 Documentation is not proof of implementation.
@@ -484,10 +540,11 @@ After authorized code changes:
 
 ### Pending
 
-- [ ] Confirm Graphify CLI responds
-- [ ] Confirm project hooks remain valid
-- [ ] Confirm Claude can access the Graphify skill
+- [x] Confirm Graphify CLI responds (0.9.87, October 19, 2026)
+- [x] Confirm project hooks remain valid (both hook guards exit 0)
+- [x] Confirm Claude can access the Graphify skill
 - [ ] Verify Graphify behavior after actual code exists
+- [ ] Decide whether to install optional Graphify Git hooks
 
 ---
 
@@ -558,11 +615,15 @@ Explicit approval is required before:
 
 **Documentation Consistency**
 
-Older notes may still contain outdated Free vs. Pro assumptions.
+A keyword-targeted scan on October 19, 2026 found and corrected outdated Free vs. Pro and Canvas wording in five notes (see Section 4). A full line-by-line review of every note has not been performed.
 
 **Repository Verification**
 
-Current Git status and uncommitted files have not yet been checked in this review.
+Verified clean on October 19, 2026 before documentation maintenance. The documentation corrections are uncommitted.
+
+**Phase 0 Prerequisites**
+
+Docker, the Supabase CLI, GitHub CLI, and Android tooling are not installed. Supabase, Clerk, and Expo development accounts are not verified. See Section 3.
 
 **University Data Availability**
 
@@ -633,13 +694,14 @@ Do not fabricate results or mark tests as passed when they were not performed.
 
 ### Pending Verification
 
-- [ ] Run `git status`
-- [ ] Check current branch
-- [ ] Verify remote URL
-- [ ] Review unstaged changes
-- [ ] Review staged changes
-- [ ] Confirm `.gitignore` excludes sensitive local files
-- [ ] Verify no secrets are included
+- [x] Run `git status` (clean at audit time, October 19, 2026)
+- [x] Check current branch (`main`)
+- [x] Verify remote URL (`https://github.com/rolaadepoju/campvia.git`)
+- [x] Review unstaged changes (none at audit time)
+- [x] Review staged changes (none at audit time)
+- [x] Confirm `.gitignore` excludes sensitive local files
+- [x] Verify no secrets are included (pattern scan of tracked files)
+- [ ] Review uncommitted documentation corrections
 - [ ] Stage approved documentation
 - [ ] Create a documentation commit with authorization
 - [ ] Push to private GitHub with authorization
@@ -694,13 +756,16 @@ Create a functioning Campvia monorepo with working web and mobile foundations, s
 - Updated root `CLAUDE.md`.
 - Prepared updated `PROJECT_STATE.md`.
 
+- Performed a read-only environment audit with Claude Code (Section 3).
+- Performed authorized documentation-only maintenance correcting Canvas and monetization wording (Section 4).
+
 ### Verified Application Features
 
 None.
 
 ### Tests Executed This Session
 
-None.
+No application tests exist. Environment checks only: tool version checks, Git status, a secret pattern scan, Graphify hook-guard checks, and `git diff --check` on the documentation corrections.
 
 ### Production Deployments
 
@@ -708,7 +773,7 @@ None.
 
 ### Next Task
 
-Verify documentation and Git repository state before the first Claude Code development session.
+Review and commit the documentation corrections with authorization, resolve Phase 0 prerequisites, then request explicit Phase 0 authorization.
 
 ### Active Implementation Phase
 

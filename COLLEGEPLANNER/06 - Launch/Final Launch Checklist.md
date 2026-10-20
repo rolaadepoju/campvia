@@ -213,7 +213,7 @@ No Canvas API, OAuth, or university account login integration.
     
 - Disconnection removes stored feed credentials.
     
-- Free syncing works according to finalized entitlements.
+- One Canvas feed with basic importing and periodic automatic syncing works on Campvia Free, including after Pro expiration.
     
 - Premium automation respects subscription access.
     

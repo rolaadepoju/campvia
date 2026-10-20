@@ -1020,7 +1020,7 @@ Before implementation, investigate:
     
 - How many feeds can be synchronized economically?
     
-- Which synchronization features create real premium value?
+- Which advanced features built on imported Canvas data create real premium value? (Basic importing and periodic syncing of one feed remain free.)
     
 
 These questions must be resolved through official documentation, appropriate permissions review, and controlled testing.

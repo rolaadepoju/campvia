@@ -113,8 +113,10 @@ Provide:
     
 - Sync limitations
     
-- Campvia Pro trial option
+- Clear statement that one Canvas feed, basic importing, and periodic automatic syncing are included in Campvia Free
     
+
+Do not present Campvia Pro or a Pro trial as required to connect Canvas, import assignments, or receive periodic syncing.
 
 Students should be able to skip this step.
 
@@ -400,11 +402,11 @@ Provide an undo option for accidental completion.
     
 7. Student reviews imported events.
     
-8. Student confirms the connection or starts an eligible trial.
+8. Student confirms the connection.
     
 9. Supported assignments appear in the planner.
     
-10. Future synchronization occurs according to subscription access.
+10. Periodic automatic synchronization continues on Campvia Free. It does not depend on Campvia Pro and continues after Pro expiration.
     
 
 ### Connection Management
@@ -668,6 +670,8 @@ Students must be able to:
     
 
 Losing Pro must not delete existing personal assignments.
+
+Losing Pro must not disconnect the student's Canvas feed or stop basic periodic Canvas synchronization.
 
 ---
 
