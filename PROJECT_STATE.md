@@ -2,12 +2,12 @@
 
 **Product:** Campvia  
 **Tagline:** Your college life, figured out.  
-**Current Stage:** Pre-development  
-**Current Phase:** Project Preparation  
-**Implementation Status:** NOT STARTED  
+**Current Stage:** Development  
+**Current Phase:** Phase 0: Project Foundation (authorized October 20, 2026)  
+**Implementation Status:** Phase 0 IMPLEMENTED — VERIFICATION PENDING (all local, live-service, browser, and iPhone verifications passed; only the first GitHub Actions run remains, which requires an authorized push)  
 **Initial University:** Texas Tech University  
-**Last Updated:** October 19, 2026  
-**Next Milestone:** Review and commit documentation corrections, resolve Phase 0 prerequisites, then Phase 0 authorization
+**Last Updated:** October 20, 2026  
+**Next Milestone:** Authorized Phase 0 commit and push, then a passing first GitHub Actions run
 
 ---
 
@@ -379,29 +379,24 @@ Final pricing, trial policy, billing implementation, and AI allowances require v
 
 ## 7. Current Repository Implementation
 
-**NO APPLICATION FEATURES HAVE BEEN IMPLEMENTED.**
+**NO CAMPVIA PRODUCT FEATURES HAVE BEEN IMPLEMENTED.** Phase 0 added the development foundation only (see Section 9). All Phase 0 changes are local and uncommitted.
 
-The existing repository is reported to contain:
+The repository contains:
 
-- Git configuration
-- `.gitignore`
-- Project-scoped Graphify configuration
-- `.claude/` directory
-- Root `CLAUDE.md`
-- Root `PROJECT_STATE.md`
-- Obsidian documentation vault
-- VS Code workspace configuration, where present
-
-These files require inspection before their current contents are treated as verified.
+- Git configuration, `.gitignore`, Obsidian vault, `CLAUDE.md`, `PROJECT_STATE.md`, VS Code workspace file (pre-existing)
+- Project-scoped Graphify configuration in `.claude/` (pre-existing, unchanged)
+- pnpm + Turborepo monorepo (Phase 0)
+- `apps/web`: Next.js foundation with Clerk and development diagnostics (Phase 0)
+- `apps/mobile`: Expo foundation with Clerk and development diagnostics (Phase 0)
+- `packages/shared`, `packages/validation`, `packages/database`, `packages/config` (Phase 0)
+- `supabase/`: CLI config, one development-only migration (NOT applied remotely), rollback script (Phase 0)
+- `.github/workflows/ci.yml`: CI workflow (local only, never run on GitHub) (Phase 0)
+- `graphify-out/`: code knowledge graph generated with `graphify update .` (Phase 0)
 
 ### Not Yet Implemented
 
-- Next.js website
-- Expo mobile app
-- Turborepo monorepo
-- Shared packages
-- Supabase database schema
-- Clerk authentication
+- Production-ready authentication flows (Phase 0 provides development foundations only)
+- Product database schema (only a development-only smoke-test table exists, unapplied)
 - Course search
 - Course schedule builder
 - Assignment management
@@ -422,8 +417,8 @@ Do not mistake planned folder structures for implemented features.
 
 | Phase | Description | Status |
 |---|---|---|
-| Preparation | Documentation and environment | In progress |
-| 0 | Project Foundation | Not Started |
+| Preparation | Documentation and environment | Complete |
+| 0 | Project Foundation | IN PROGRESS (authorized October 20, 2026) |
 | 1 | Design System and Navigation | Not Started |
 | 2 | Core Academic Planner | Not Started |
 | 3 | University Course Data | Not Started |
@@ -438,13 +433,136 @@ Do not mistake planned folder structures for implemented features.
 
 Security and testing responsibilities apply continuously throughout development.
 
-No application development phase has received authorization yet.
+Only Phase 0 is authorized. Phase 1 and later phases require separate authorization.
 
 ---
 
 ## 9. Phase 0: Project Foundation
 
-**Authorization Status: NOT AUTHORIZED**
+**Authorization Status: AUTHORIZED (October 20, 2026), Phase 0 only.** Commits, pushes, deployments, EAS builds, remote migrations, paid services, and Phase 1 remain unauthorized.
+
+**Status: IMPLEMENTED — VERIFICATION PENDING.** The foundation is implemented. Live Clerk ↔ Supabase authentication, RLS, web server-side authorization, the real browser sign-in flow, and the real iPhone Expo Go flow are verified. The only remaining acceptance criterion is a passing GitHub Actions run, which requires an authorized commit and push.
+
+### Technical Decisions (verified against npm and official docs, October 20, 2026)
+
+| Area | Decision | Reason |
+|---|---|---|
+| Mobile SDK | Expo SDK 57 (React Native 0.86.3, React 19.2.3) | SDK 58 was released October 15, 2026, but App Store Expo Go supports SDK 57 only until the SDK 58 store build ships. NativeWind 4.2.7 explicitly supports SDK 57. |
+| Web | Next.js 16.4.2, React 19.3.0, Cache Components + Partial Prefetching (template defaults) | Current stable; `create-next-app` default React version |
+| React versions | Web 19.3.0, mobile 19.2.3 | React Native 0.86 pins React 19.2.3; no shared package depends on React |
+| TypeScript | 6.0.3 | TypeScript 7 is `latest` but typescript-eslint supports `<6.1` |
+| ESLint | 9.39.5 | eslint-plugin-react / eslint-plugin-import do not support ESLint 10 (ESLint 9 shows a deprecation notice) |
+| Web styling | Tailwind CSS 4.3, shadcn/ui 4.22 (`base-nova`, Base UI) | Current stable |
+| Mobile styling | NativeWind 4.2.7 + Tailwind CSS 3.4.19 | NativeWind v5 is still a release candidate |
+| Clerk | `@clerk/nextjs` 7.9.17; `@clerk/expo` 4.13.0 | `@clerk/clerk-expo` is deprecated |
+| Clerk ↔ Supabase | Supabase third-party auth (Clerk session tokens via `accessToken`) | JWT-template integration deprecated April 1, 2025; Supabase JWT secret never shared |
+| Identity model | Clerk user IDs stored as `text`, default `auth.jwt() ->> 'sub'` | Clerk IDs are not Supabase Auth UUIDs |
+| Web authorization | Resource-based checks in each page, layout, and Server Action; `proxy.ts` only sets up Clerk | Clerk deprecated `createRouteMatcher`; Next.js recommends per-resource checks |
+| Mobile sign-in | Clerk hosted Account Portal (`useHostedAuth`) | Works in Expo Go for email, Google, and Apple; native Google/Apple sign-in requires a development build |
+| Mobile session storage | `@clerk/expo/token-cache` (expo-secure-store: iOS Keychain / Android Keystore) | Secure token storage |
+| Clerk keyless mode | Disabled (`NEXT_PUBLIC_CLERK_KEYLESS_DISABLED=1`) | Prevents automatic creation of an unapproved Clerk application |
+| Shared packages | Compiled ESM (`tsc` → `dist/`) | Works with Next.js and Metro without bundler-specific transpilation |
+| Supabase CLI | `supabase` 2.121.0 as a root dev dependency; no Docker | Hosted `campvia-dev` is used; the local Supabase stack is not required |
+| Tests | Vitest 5 | Unit tests for packages and platform-neutral mobile modules |
+
+### Packages Added
+
+Root: `turbo` 2.11.9, `prettier` 3.9.10, `typescript` 6.0.3, `supabase` 2.121.0.
+Web: `next`, `react`/`react-dom` 19.3.0, `@clerk/nextjs`, `@base-ui/react`, `class-variance-authority`, `cn` (shadcn's class merger, published by the shadcn maintainer), `lucide-react`, `tw-animate-css`, `server-only`, Tailwind CSS v4, `shadcn`, `eslint-config-next`.
+Mobile: Expo SDK 57 modules, `@clerk/expo`, `expo-secure-store`, `expo-auth-session`, `expo-crypto`, `expo-web-browser`, `nativewind`, `react-native-css-interop` (direct dependency required under pnpm isolation), Tailwind CSS v3, `eslint-config-expo`.
+Packages: `zod` 4.6.7, `@supabase/supabase-js` 2.118.0, `@clerk/backend` 3.25.0 (integration tests only), `vitest`, `vite`, `typescript-eslint`, `@eslint/js`, `eslint-config-prettier`, `globals`.
+
+All versions are pinned exactly, except Expo SDK modules, which use Expo's SDK ranges (`expo install --check` reports up to date).
+
+### Files Added or Modified
+
+- Root: `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `turbo.json`, `.prettierrc.json`, `.prettierignore`, `README.md`, `.gitignore` (modified: build, Expo, and Supabase ignores; `.env.*.example` allowed)
+- `apps/web/`: Next.js app (`src/app`, `src/components`, `src/lib`, `src/proxy.ts`, `scripts/check-routes.mjs`, `.env.example`)
+- `apps/mobile/`: Expo app (`src/app`, `src/components`, `src/lib`, NativeWind config, `.env.example`). The template's nested `.claude/settings.json` (which enabled an Expo Claude plugin), `.vscode/`, MIT `LICENSE`, and example screens/assets were removed.
+- `packages/{config,shared,validation,database}/`
+- `supabase/config.toml`, `supabase/migrations/20261020000100_phase0_dev_smoke_tests.sql`, `supabase/rollbacks/20261020000100_phase0_dev_smoke_tests.down.sql`
+- `.github/workflows/ci.yml`
+- `graphify-out/` (generated)
+- Unchanged: `CLAUDE.md`, `.claude/` (Graphify skill, settings, hooks), Obsidian notes other than those listed in Section 4
+
+### Database Migration (APPLIED to `campvia-dev`, October 20, 2026)
+
+`20261020000100_phase0_dev_smoke_tests.sql` creates one DEVELOPMENT-ONLY table, `public.dev_smoke_tests`, used solely to verify Clerk identity, RLS ownership, and persistence. It is additive only.
+
+- `user_id text` defaults to the verified Clerk `sub` claim
+- RLS enabled explicitly; policies for `authenticated` only: select/insert/delete where `user_id = (select auth.jwt() ->> 'sub')`
+- No privileges for `anon`; no UPDATE privilege
+- Must be dropped before beta (rollback script provided; destructive, approval required)
+
+**Applied with product-owner approval** using the Supabase CLI (`supabase link` + `db push`; no database password was needed because the CLI used a temporary login role via the signed-in session). The dry run listed only `20261020000100_phase0_dev_smoke_tests.sql` (no seeds, no roles). Verified afterwards:
+
+- `supabase migration list`: local `20261020000100` = remote `20261020000100`
+- Hosted catalog (read-only queries via `supabase db query --linked`): RLS enabled; exactly three `{authenticated}` policies (SELECT, INSERT, DELETE) on `user_id = (select auth.jwt() ->> 'sub')`; `authenticated` grants = DELETE, INSERT, SELECT; `anon` grants = none; `user_id` is `text` defaulting to `auth.jwt() ->> 'sub'`; `dev_smoke_tests` is the only table in `public`
+- `packages/database/src/database.types.ts` regenerated from the live schema (`pnpm db:types`)
+- Test data cleaned up: 0 rows remain; 0 active Clerk sessions on either test user
+
+Local CLI link state is in `supabase/.temp/` (gitignored).
+
+### Verification Results (October 20, 2026)
+
+| Check | Command | Result |
+|---|---|---|
+| Workspace install | `pnpm install` | PASS (7 workspaces, lockfile generated) |
+| Turborepo recognizes all workspaces | `turbo run …` | PASS (6 packages in scope) |
+| Shared packages compile | `turbo run build` | PASS |
+| Lint, typecheck, unit tests, build (uncached) | `pnpm turbo run lint typecheck test build --force` | PASS (19/19 tasks) |
+| Unit tests | `pnpm test` | PASS: 47 tests (shared 5, validation 16, database 23, mobile 3) |
+| Local migration + RLS test (PGlite, worst-case default grants) | `vitest` (`migrations.test.ts`) | PASS: 16 tests |
+| Frozen-lockfile install | `pnpm install --frozen-lockfile` | PASS |
+| Formatting | `pnpm format:check` | PASS |
+| Web production build | `next build` (no keys) | PASS |
+| Web dev server starts | `next dev` | PASS (ready in ~3 s) |
+| Web route checks, production server, auth not configured | `test:routes` with `EXPECT_AUTH=missing` | PASS 5/5 (home, security headers, health, 404, `/dev` returns 404 without Clerk) |
+| Tailwind CSS + shadcn/ui render | Production build + rendered home page | PASS (build compiles; components render) |
+| Expo configuration | `expo-doctor` 1.21.5 | PASS 21/21 |
+| Expo SDK alignment | `expo install --check` | PASS |
+| Mobile typecheck / lint / unit tests | `tsc`, `eslint`, `vitest` | PASS |
+| Mobile iOS + Android bundles | `expo export --platform ios --platform android` | PASS (Hermes bundles; NativeWind classes, brand tokens, and shared packages resolved) |
+| Expo dev server starts | `expo start` + manifest + iOS dev bundle | PASS (manifest: Campvia / campvia / owner campvia / SDK 57; 13 MB iOS dev bundle served) |
+| No credentials in mobile bundle (real env, cleared Metro cache) | Byte scan of iOS and Android bundles with positive controls | PASS (Clerk publishable key, Supabase URL, and Supabase publishable key present; Clerk secret absent; no `sb_secret_` value) |
+| Environment files | Schema validation (values never printed) | PASS (web public/server and mobile public valid; same Supabase project and Clerk Development instance; `.env.local` files and `.env.test.local` gitignored) |
+| Live preflight | Clerk Backend API + Supabase REST | PASS (test users exist; server-side sessions work; tokens carry `role: authenticated`; Supabase accepts Clerk tokens and rejects a forged token with 401) |
+| Remote migration | `supabase db push` (after matching dry run) | PASS (see Database Migration above) |
+| RLS integration tests (hosted, real Clerk tokens) | `pnpm test:integration` | PASS 9/9: owner create; owner read; cross-user read hidden; cross-user delete prevented; impersonating insert rejected (42501); update rejected (42501); anonymous read/write rejected (42501); forged token rejected; owner delete |
+| Web route checks with Clerk configured (dev and production servers) | `test:routes` with `EXPECT_AUTH=configured` | PASS 6/6 (signed-out `/dev` redirects to `/sign-in?redirect_url=…/dev`; no protected content in the response) |
+| Web production build with real keys | `next build` | PASS (no blocking-prerender errors) |
+| Web server-side auth + Supabase authorization (production server) | `pnpm --filter @campvia/database check:web-auth` | PASS 15/15: Student A sees own identity, role claim, and own note via the server-side Supabase client; Student B sees own identity but not A's note or ID; signed-out and forged-token requests get no signed-in view or data |
+| Web CI scenario (no credentials) | No-key `next build` + `test:routes` `EXPECT_AUTH=missing` | PASS 5/5 |
+| Web server logs | Dev and production logs | PASS (no errors after fixes; no key or token strings) |
+| Interactive browser sign-in (Clerk UI) and authentication checks | Manual in a browser (product owner) | PASS (user-verified October 20, 2026) |
+| Web Server Action form: live Supabase record create and delete | Manual in a browser (product owner) | PASS (user-verified October 20, 2026) |
+| Web sign-out | Manual in a browser (product owner) | PASS (user-verified October 20, 2026) |
+| iPhone Expo Go: launch, Clerk sign-in, live Supabase create/read/delete, sign-out | Manual on device (product owner) | PASS (user-verified October 20, 2026) |
+| Native Apple / Google sign-in on iOS | Requires a development build (EAS or Mac) | NOT VERIFIED (out of Phase 0 scope without EAS approval) |
+| GitHub Actions CI | Requires push | NOT VERIFIED (workflow prepared locally only; CI scenario simulated locally) |
+
+### Fixes Made During Verification (October 20, 2026)
+
+- `apps/web/src/components/site-header.tsx`: Clerk's server-side `<Show>` reads the request; wrapped in `<Suspense>` (Cache Components blocking-prerender error that only appeared once Clerk keys were configured).
+- `apps/web/src/app/dev/layout.tsx`, `page.tsx`: `export const instant = false` (dev-only, auth-gated route; signed-out redirects cannot be instant-validated).
+- `packages/database/src/rls.integration.test.ts`: cleanup now deletes every row tagged with the run marker for both users (covers rows a broken policy might let through) and revokes sessions even when tests fail.
+- Added `packages/database/src/migrations.test.ts` (PGlite) and `packages/database/scripts/check-web-auth.mjs`; added dev dependency `@electric-sql/pglite` 0.5.8.
+- `packages/database/src/database.types.ts`: replaced the hand-written types with types generated from the live schema.
+
+### Notes
+
+- `@expo/ngrok` (added during troubleshooting for `expo start --tunnel`) was removed with product-owner approval; the iPhone test succeeded in Expo LAN mode, so tunnel mode is not needed.
+- Start Expo with `--clear` after changing `apps/mobile/.env.local`; Metro otherwise serves cached bundles without the new `EXPO_PUBLIC_*` values.
+
+### Phase 0 Remaining Verification (requires the product owner)
+
+1. [x] iPhone Expo Go test (user-verified October 20, 2026).
+2. [x] Interactive web browser test (user-verified October 20, 2026).
+3. [ ] Authorized commit and push, then a passing GitHub Actions run.
+
+Which sign-in methods (email, Google, Apple) were exercised in the browser and in Expo Go was not itemized; native (non-browser) Apple/Google sign-in on iOS remains out of scope until a development build is approved.
+
+Completed blockers: Clerk Supabase integration, Supabase Clerk provider, Clerk Native API, local `.env.local` files, two Clerk test users, and the approved migration.
 
 ### Planned Scope
 
@@ -490,17 +608,17 @@ No application development phase has received authorization yet.
 
 ### Acceptance Criteria
 
-- [ ] Website starts
-- [ ] Mobile app starts in a supported environment
-- [ ] Shared packages compile
-- [ ] TypeScript checks pass
-- [ ] Linting passes
-- [ ] Database migrations work
-- [ ] Foundational authentication is tested where implemented
-- [ ] No secrets committed
-- [ ] CI runs
-- [ ] Graphify remains operational
-- [ ] `PROJECT_STATE.md` reflects actual results
+- [x] Website starts (dev and production servers, October 20, 2026)
+- [x] Mobile app starts in a supported environment (Expo Go on iPhone, user-verified October 20, 2026)
+- [x] Shared packages compile
+- [x] TypeScript checks pass
+- [x] Linting passes
+- [x] Database migrations work (applied to `campvia-dev` with approval; verified via migration list and catalog queries; PGlite migration test passes)
+- [x] Foundational authentication is tested where implemented (server-side Clerk sessions, Supabase third-party auth, RLS 9/9, web server-side authorization 15/15; browser and iPhone sign-in, data access, and sign-out user-verified; native iOS Apple/Google sign-in requires a development build and is out of Phase 0 scope)
+- [x] No secrets committed (nothing committed; no secrets in the working tree; `.env.local` files ignored)
+- [ ] CI runs (workflow prepared locally; GitHub run requires an authorized push)
+- [x] Graphify remains operational (`graphify update .` built the graph; hooks active)
+- [x] `PROJECT_STATE.md` reflects actual results
 
 Do not mark Phase 0 complete until its requirements have been verified.
 
@@ -543,8 +661,12 @@ After authorized code changes:
 - [x] Confirm Graphify CLI responds (0.9.87, October 19, 2026)
 - [x] Confirm project hooks remain valid (both hook guards exit 0)
 - [x] Confirm Claude can access the Graphify skill
-- [ ] Verify Graphify behavior after actual code exists
+- [x] Verify Graphify behavior after actual code exists (October 20, 2026: `graphify update .` AST-only build: 115 code files, 1774 nodes, 2085 edges, 177 communities; `graphify query` returns relevant files; PreToolUse hooks now direct searches to the graph)
 - [ ] Decide whether to install optional Graphify Git hooks
+- [ ] Decide Git tracking for `graphify-out/` (nothing committed or deleted yet). Recommendation: track `graph.json`, `GRAPH_REPORT.md`, `.graphify_labels.json`, `.graphify_labels.json.sig`, `.graphify_root` (no machine-specific paths found); ignore `cache/` (local AST cache, session nudge files, temp backups), dated snapshot folders such as `2026-10-20/`, and `manifest.json` (per-machine mtimes); `graph.html` is optional (1.4 MB, regenerated from `graph.json`)
+- [x] Graph refreshed after verification fixes (October 20, 2026: 1826 nodes, 2145 edges, 182 communities; queries return the expected files)
+- [ ] Optional: install `graphifyy[sql]` so `.sql` migrations are included in the graph (currently skipped)
+- [ ] Semantic (LLM) extraction of documentation not run (API cost; requires approval)
 
 ---
 
@@ -651,7 +773,15 @@ Database, authentication, hosting, and background-job production configurations 
 
 ### Critical Blockers
 
-No confirmed application-level blockers exist because application implementation has not started.
+No critical security defects are known. Phase 0 completion awaits only an authorized commit and push followed by a passing GitHub Actions run.
+
+**Phase 0 Technical Risks**
+
+- Expo SDK 58 upgrade is needed once App Store Expo Go moves to SDK 58 (Expo Go supports only the latest SDK).
+- ESLint 9 is deprecated upstream; ESLint 10 is blocked by eslint-plugin-react/import support.
+- `crypto-js` (deprecated) is a transitive dependency of Clerk's `@clerk/clerk-js`.
+- Native Apple and Google sign-in on iOS need a development build, which requires an EAS cloud build (approval) or a Mac.
+- Clerk hosted sign-in in Expo Go uses an `exp://` redirect; Clerk may require the redirect to be allowlisted.
 
 Unverified prerequisites must not be described as successfully tested.
 
@@ -701,11 +831,10 @@ Do not fabricate results or mark tests as passed when they were not performed.
 - [x] Review staged changes (none at audit time)
 - [x] Confirm `.gitignore` excludes sensitive local files
 - [x] Verify no secrets are included (pattern scan of tracked files)
-- [ ] Review uncommitted documentation corrections
-- [ ] Stage approved documentation
-- [ ] Create a documentation commit with authorization
-- [ ] Push to private GitHub with authorization
-- [ ] Confirm remote repository reflects the approved files
+- [x] Documentation corrections committed by the product owner (`75cb9cd docs: reconcile Canvas policy and audit findings`); local `main` matched `origin/main` at the start of Phase 0 (remote not re-fetched)
+- [ ] Review Phase 0 changes (all local and uncommitted)
+- [ ] Commit Phase 0 with authorization
+- [ ] Push with authorization (also triggers the first GitHub Actions run)
 
 Do not claim the latest documents are backed up until their commit and push have succeeded.
 
@@ -715,20 +844,18 @@ Do not claim the latest documents are backed up until their commit and push have
 
 ### Current Priority
 
-Finish pre-development validation before authorizing implementation.
+Authorized Phase 0 commit and push, then confirm the first GitHub Actions run passes.
 
-### Remaining Preparation Tasks
+### Remaining Phase 0 Tasks
 
-1. Save updated `PROJECT_STATE.md`.
-2. Check Obsidian documentation consistency.
-3. Verify current repository status.
-4. Verify Claude Code can read the project files.
-5. Verify Graphify configuration.
-6. Confirm all planned documentation is tracked appropriately.
-7. Commit and push approved documents.
-8. Review Phase 0 scope and prerequisites.
-9. Obtain explicit Phase 0 authorization.
-10. Start development.
+1. [x] Clerk and Supabase dashboard configuration.
+2. [x] Local `.env.local` files (web, mobile) and `packages/database/.env.test.local`.
+3. [x] Approved Phase 0 migration applied to `campvia-dev`.
+4. [x] `pnpm test:integration` (RLS 9/9) and web server-side auth check (15/15).
+5. [x] iPhone Expo Go test (user-verified).
+6. [x] Interactive browser sign-in, `/dev` form, and sign-out test (user-verified).
+7. [ ] Review, then commit and push with authorization (first CI run).
+8. [ ] Mark Phase 0 COMPLETE — VERIFIED only after its acceptance criteria pass.
 
 ### First Development Goal
 
@@ -736,7 +863,36 @@ Create a functioning Campvia monorepo with working web and mobile foundations, s
 
 ---
 
-## 16. Last Planning Session
+## 16. Latest Development Session
+
+**Session Date:** October 20, 2026
+
+**Session Type:** Phase 0 implementation (authorized)
+
+### Completed Work
+
+- Built the pnpm/Turborepo monorepo, the Next.js and Expo foundations, shared packages, the Supabase migration, CI workflow, and documentation (Section 9).
+- Configured the ignored database test environment from existing development values (no values printed).
+- Applied the approved Phase 0 migration to `campvia-dev` and verified it.
+- Verified live Clerk ↔ Supabase authentication, RLS (9/9), and web server-side authorization (15/15).
+- Fixed verification findings (Section 9, "Fixes Made During Verification").
+- Updated the Graphify code graph.
+
+### Verified Application Features
+
+None. Phase 0 delivers infrastructure and development diagnostics only.
+
+### Production Deployments
+
+None. No commits, pushes, deployments, or EAS builds. The only remote change is the approved development-only migration on `campvia-dev`.
+
+### Next Task
+
+Authorized commit and push, then the first GitHub Actions run (Section 9, "Phase 0 Remaining Verification").
+
+---
+
+## Previous Planning Session
 
 **Session Date:** October 19, 2026
 
@@ -777,7 +933,7 @@ Review and commit the documentation corrections with authorization, resolve Phas
 
 ### Active Implementation Phase
 
-None. Awaiting explicit authorization.
+At the time of that session: none. Phase 0 was authorized on October 20, 2026.
 
 ---
 
@@ -810,8 +966,8 @@ None. Awaiting explicit authorization.
 | Development AI | Claude Code |
 | Documentation | Obsidian |
 | Code Intelligence | Graphify |
-| Current Phase | Pre-development |
-| Implementation Permission | Not yet granted |
+| Current Phase | Phase 0: Project Foundation (IMPLEMENTED — VERIFICATION PENDING) |
+| Implementation Permission | Phase 0 only (granted October 20, 2026) |
 
 ---
 
@@ -830,7 +986,7 @@ Never confuse:
 - Free basic Canvas syncing with Pro automation.
 - Developer AI tools with the student-facing Campvia AI assistant.
 
-No application development may begin until explicitly authorized.
+No development phase may begin until explicitly authorized. Only Phase 0 is currently authorized.
 
 ---
 
@@ -838,8 +994,8 @@ No application development may begin until explicitly authorized.
 
 **Your college life, figured out.**
 
-**Current Status:** PRE-DEVELOPMENT
+**Current Status:** PHASE 0 — PROJECT FOUNDATION
 
-**Implementation:** NOT STARTED
+**Implementation:** Phase 0 IMPLEMENTED — VERIFICATION PENDING (no product features implemented)
 
-**Next Milestone:** Documentation and repository verification, followed by explicit Phase 0 authorization.
+**Next Milestone:** Authorized commit and push, then a passing first GitHub Actions run to complete Phase 0.

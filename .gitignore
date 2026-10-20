@@ -5,6 +5,7 @@ node_modules/
 .env
 .env.*
 !.env.example
+!.env.*.example
 !.env.sample
 *.pem
 *.p8
@@ -26,6 +27,25 @@ dist/
 build/
 coverage/
 .turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# Expo generated files
+expo-env.d.ts
+.metro-health-check*
+web-build/
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+
+# Graphify machine-local output. graph.json, GRAPH_REPORT.md, and the
+# .graphify_* label files are tracked; caches, per-machine manifests,
+# dated snapshots, and the regenerated HTML view are not.
+graphify-out/cache/
+graphify-out/manifest.json
+graphify-out/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
+graphify-out/graph.html
 
 # Logs
 *.log

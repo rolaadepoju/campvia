@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Format, lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # No credentials are needed: without Clerk keys the web app builds with
+      # auth disabled and protected routes fail closed (verified by route checks).
+      TURBO_TELEMETRY_DISABLED: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Build web app
+        run: pnpm turbo run build --filter=@campvia/web
+
+      - name: Web route checks (no Clerk secret, protected routes must fail closed)
+        run: |
+          pnpm --filter @campvia/web start &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/api/health && break; sleep 1; done
+          EXPECT_AUTH=missing BASE_URL=http://localhost:3000 pnpm --filter @campvia/web test:routes
+
+      - name: Expo doctor
+        working-directory: apps/mobile
+        run: pnpm doctor
+
+      - name: Mobile bundle export (iOS + Android)
+        working-directory: apps/mobile
+        run: pnpm export:check
+
+  # The Supabase RLS integration suite (pnpm test:integration) needs the
+  # Clerk development secret key and two test users. It is intentionally not
+  # run in CI until repository secrets are approved and configured.

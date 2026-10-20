@@ -1275,7 +1275,22 @@ Pricing, sync frequency, AI allowances, and specific background infrastructure m
 
 ## 20. Current Implementation Status
 
-**Stage:** Pre-development.
+**Stage:** Phase 0 (Project Foundation) IMPLEMENTED — VERIFICATION PENDING, authorized October 20, 2026. Verified progress is recorded in `PROJECT_STATE.md`.
+
+### Phase 0 Implementation Decisions (October 20, 2026)
+
+These refine the approved stack above; no approved technology was replaced.
+
+- **Monorepo:** pnpm workspaces + Turborepo. Packages: `shared` (constants/types), `validation` (Zod schemas), `database` (typed Supabase access), `config` (TypeScript/ESLint). `university-data` and `ai` packages are deferred to Phases 3 and 5. Shared packages compile to ESM (`dist/`).
+- **Web:** Next.js 16 App Router with Cache Components, Tailwind CSS v4, shadcn/ui (Base UI). Auth checks are resource-based (each page, layout, Server Action); `proxy.ts` only establishes the Clerk context.
+- **Mobile:** Expo SDK 57 (React Native 0.86) with Expo Router and NativeWind v4. SDK 57 was chosen over the newer SDK 58 because App Store Expo Go supports only SDK 57 until its SDK 58 build ships; plan an SDK 58 upgrade.
+- **Authentication:** Clerk (`@clerk/nextjs`, `@clerk/expo`). Mobile uses Clerk's hosted Account Portal for sign-in in Expo Go; native Google/Apple sign-in requires a development build. Mobile sessions are stored with `expo-secure-store`.
+- **Clerk ↔ Supabase:** Supabase third-party auth with Clerk session tokens (the deprecated JWT-template integration is not used). Clients pass the Clerk token through supabase-js `accessToken`; only Supabase publishable keys are used by the apps.
+- **Identity model:** Clerk user IDs are stored as `text` ownership columns defaulting to `auth.jwt() ->> 'sub'`. Application code never supplies user IDs; RLS policies compare `user_id = (select auth.jwt() ->> 'sub')`.
+- **Database:** Migrations live in `supabase/migrations/` and are applied to hosted `campvia-dev` only with approval. Phase 0 defines one development-only table (`dev_smoke_tests`) to verify identity and RLS; it is not part of the product schema and must be removed before beta.
+- **Environments:** Local development uses the hosted `campvia-dev` project (no local Docker stack). Public variables (`NEXT_PUBLIC_*`, `EXPO_PUBLIC_*`) are restricted to publishable keys by validation schemas.
+- **Testing layers:** migrations are validated offline against PGlite with Supabase role stand-ins (`packages/database/src/migrations.test.ts`); live RLS is verified against `campvia-dev` with real Clerk session tokens for two development test users (`pnpm test:integration`); web server-side authorization is verified against a running web server (`check:web-auth`).
+- **Web rendering with Clerk:** Clerk's server-side control components (for example `<Show>`) read the request and must sit inside `<Suspense>` under Cache Components.
 
 ### Completed
 
@@ -1297,16 +1312,14 @@ Pricing, sync frequency, AI allowances, and specific background infrastructure m
     
 - Free basic Canvas synchronization approved.
     
+- Phase 0 local foundation (monorepo, Next.js and Expo foundations, shared packages, Clerk and Supabase client foundations, CI workflow); external verification pending per `PROJECT_STATE.md`.
+    
 
 ### Not Yet Implemented
 
-- Next.js website.
+- Product database schema (only the development-only smoke-test table exists; applied to `campvia-dev` on October 20, 2026 and verified with live RLS tests).
     
-- Expo mobile application.
-    
-- Supabase database schema.
-    
-- Clerk authentication.
+- Verified interactive Clerk sign-in in the browser and on device (server-side Clerk ↔ Supabase authentication and RLS are verified; see `PROJECT_STATE.md`).
     
 - Course schedule builder.
     
@@ -1325,7 +1338,7 @@ Pricing, sync frequency, AI allowances, and specific background infrastructure m
 
 ### Next Milestone
 
-Complete documentation reconciliation, verify repository configuration, and authorize Claude Code to begin Phase 0.
+Complete Phase 0 verification (iPhone Expo Go test, interactive browser sign-in, first GitHub Actions run).
 
 ---
 

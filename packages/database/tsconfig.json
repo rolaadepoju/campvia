@@ -1,0 +1,10 @@
+{
+  "extends": "@campvia/config/tsconfig/library.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["src", "vitest.config.ts", "vitest.integration.config.ts"]
+}

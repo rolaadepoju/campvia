@@ -1,0 +1,17 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# pnpm 10 blocks dependency lifecycle scripts by default.
+# Only packages listed here may run install scripts.
+onlyBuiltDependencies:
+  - "@tailwindcss/oxide"
+  - esbuild
+  - sharp
+  - supabase
+  - unrs-resolver
+
+# Install scripts reviewed and intentionally not run (not needed at runtime).
+ignoredBuiltDependencies:
+  - browser-tabs-lock
+  - core-js
